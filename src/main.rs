@@ -13,6 +13,7 @@ mod event;
 mod handler;
 mod tui;
 mod ui;
+mod api;
 
 #[tokio::main]
 async fn main() -> AppResult<()> {
@@ -26,11 +27,8 @@ async fn main() -> AppResult<()> {
     let mut tui = Tui::new(terminal, events);
     tui.init()?;
 
-    // Start the main loop.
     while app.running {
-        // Render the user interface.
         tui.draw(&mut app)?;
-        // Handle events.
         match tui.events.next().await? {
             Event::Tick => app.tick(),
             Event::Key(key_event) => handle_key_events(key_event, &mut app)?,
