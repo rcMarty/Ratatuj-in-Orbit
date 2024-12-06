@@ -1,0 +1,54 @@
+use crate::api::model::enums::{Deposit, MountSymbol, ShipType};
+use crate::api::model::nav::{Cargo, Crew, Engine, Frame, Fuel, InnerShipType, Module, Nav, Reactor, Registration, Requirements, ShipyardTransaction};
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize, Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Ship {
+    pub(crate) symbol: String,
+    pub(crate) registration: Registration,
+    pub(crate) nav: Nav,
+    pub(crate) crew: Crew,
+    pub(crate) frame: Frame,
+    pub(crate) reactor: Reactor,
+    pub(crate) engine: Engine,
+    pub(crate) modules: Vec<Module>,
+    pub(crate) mounts: Vec<Mount>,
+    pub(crate) cargo: Cargo,
+    pub(crate) fuel: Fuel,
+}
+
+#[derive(Deserialize, Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Mount {
+    symbol: MountSymbol,
+    name: String,
+    description: String,
+    strength: u32,
+    deposits: Vec<Deposit>,
+    requirements: Requirements,
+}
+
+#[derive(Deserialize, Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct ShipyardShip {
+    #[serde(rename = "type")]
+    type_: ShipType,
+    name: String,
+    description: String,
+    purchase_price: i32,
+    frame: Frame,
+    reactor: Reactor,
+    engine: Engine,
+    modules: Vec<Module>,
+    mounts: Vec<Mount>,
+}
+
+#[derive(Deserialize, Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Shipyard {
+    symbol: String,
+    ship_types: Vec<InnerShipType>,
+    transactions: Option<Vec<ShipyardTransaction>>,
+    ships: Option<Vec<ShipyardShip>>,
+}

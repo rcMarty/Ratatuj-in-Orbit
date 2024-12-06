@@ -1,21 +1,23 @@
-use crossterm::event::KeyEventKind;
 use crate::app::{App, AppResult, InputMode};
+use crate::data::DataDisplayDisplaying;
+use crossterm::event::KeyEventKind;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 /// Handles the key events and updates the state of [`App`].
-pub fn handle_key_events(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
-    match app.input_mode {
+pub async fn handle_key_events(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
+    match app.consola.input_mode {
         InputMode::Normal => match_normal_mode(key_event, app)?,
-        InputMode::Editing if key_event.kind == KeyEventKind::Press => match key_event.code {
-            KeyCode::Enter => app.submit_message(),
-            KeyCode::Char(c) => app.enter_char(c),
-            KeyCode::Backspace => app.delete_char(),
-            KeyCode::Left => app.move_cursor_left(),
-            KeyCode::Right => app.move_cursor_right(),
-            KeyCode::Esc => app.input_mode = InputMode::Normal,
-            _ => {}
-        },
+        InputMode::Editing if key_event.kind == KeyEventKind::Press => match_editing_mode(key_event, app).await?,
         InputMode::Editing => {}
+    }
+
+    match key_event.code {
+        KeyCode::Char('c') | KeyCode::Char('C') => {
+            if key_event.modifiers == KeyModifiers::CONTROL {
+                app.quit();
+            }
+        }
+        _ => {}
     }
 
     Ok(())
@@ -23,30 +25,60 @@ pub fn handle_key_events(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
 
 
 fn match_normal_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
+    match_display_mode(key_event, app)?;
+
     match key_event.code {
         // Exit application on `ESC` or `q`
         KeyCode::Esc | KeyCode::Char('q') => {
             app.quit();
         }
-        // Exit application on `Ctrl-C`
-        KeyCode::Char('c') | KeyCode::Char('C') => {
-            if key_event.modifiers == KeyModifiers::CONTROL {
-                app.quit();
-            }
-        }
 
+        // input mode to consola
         KeyCode::Char('e') => {
-            app.input_mode = InputMode::Editing;
+            app.consola.input_mode = InputMode::Editing;
         }
 
-        // Counter handlers
-        KeyCode::Right => {
-            app.increment_counter();
+        _ => {}
+    }
+    Ok(())
+}
+
+fn match_display_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
+    match key_event.code {
+        KeyCode::Char('w') => {
+            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Welcome;
+        }
+        KeyCode::Char('s') => {
+            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Systems;
+        }
+        KeyCode::Char('y') => {
+            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Agent;
+        }
+        KeyCode::Char('l') => {
+            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Loans;
+        }
+        KeyCode::Char('f') => {
+            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Fleet;
         }
         KeyCode::Left => {
-            app.decrement_counter();
+            app.consola.data_display.data_display_displaying.prev();
         }
-        // Other handlers you could add here.
+        KeyCode::Right => {
+            app.consola.data_display.data_display_displaying.next();
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+async fn match_editing_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
+    match key_event.code {
+        KeyCode::Enter => app.consola.submit_message().await,
+        KeyCode::Char(c) => app.consola.enter_char(c),
+        KeyCode::Backspace => app.consola.delete_char(),
+        KeyCode::Left => app.consola.move_cursor_left(),
+        KeyCode::Right => app.consola.move_cursor_right(),
+        KeyCode::Esc => app.consola.input_mode = InputMode::Normal,
         _ => {}
     }
     Ok(())
