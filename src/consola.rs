@@ -2,6 +2,8 @@ use crate::api::model::api_client::{Agent, SpaceTradersClient};
 use crate::api::model::enums::ResponseData;
 use crate::app::{AppResult, InputMode};
 use crate::data::DataDisplay;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 #[derive(Debug)]
 pub struct Consola {
@@ -11,7 +13,7 @@ pub struct Consola {
     pub input_mode: InputMode,
     pub messages: Vec<String>,
     pub space_traders_client: SpaceTradersClient,
-    pub data_display: DataDisplay,
+    data_display: Option<Rc<RefCell<DataDisplay>>>,
 }
 
 impl Default for Consola {
@@ -26,8 +28,14 @@ impl Default for Consola {
             character_index: 0,
             input_mode: InputMode::Normal,
             space_traders_client: SpaceTradersClient::default(),
-            data_display: DataDisplay::default(),
+            data_display: None,
         }
+    }
+}
+
+impl Consola {
+    pub fn set_data(&mut self, data_display: &Rc<RefCell<DataDisplay>>) {
+        self.data_display = Some(Rc::clone(data_display));
     }
 }
 
@@ -99,7 +107,9 @@ impl Consola {
 
         match self.space_traders_client.login().await {
             Ok(agent) => {
-                self.data_display.agent_data = Some(agent);
+                if let Some(data_display) = &self.data_display {
+                    data_display.borrow_mut().agent_data = Some(agent);
+                }
                 self.logged_in = true;
                 self.messages.push("Logged in.".to_string());
             }

@@ -1,5 +1,8 @@
 use crate::consola::Consola;
+use crate::data::{DataDisplay, DataDisplayDisplaying};
+use std::cell::RefCell;
 use std::error;
+use std::rc::Rc;
 
 /// Application result type.
 pub type AppResult<T> = std::result::Result<T, Box<dyn error::Error>>;
@@ -8,9 +11,10 @@ pub type AppResult<T> = std::result::Result<T, Box<dyn error::Error>>;
 #[derive(Debug)]
 pub struct App {
     pub running: bool,
-    pub counter: u8,
     // input for console and so on
     pub consola: Consola,
+    pub data_display: Rc<RefCell<DataDisplay>>,
+    pub data_display_displaying: DataDisplayDisplaying,
 }
 
 #[derive(Debug)]
@@ -23,8 +27,9 @@ impl Default for App {
     fn default() -> Self {
         Self {
             running: true,
-            counter: 0,
             consola: Consola::default(),
+            data_display: Rc::new(RefCell::new(DataDisplay::default())),
+            data_display_displaying: DataDisplayDisplaying::Welcome,
         }
     }
 }
@@ -32,7 +37,9 @@ impl Default for App {
 impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> Self {
-        Self::default()
+        let mut app = Self::default();
+        app.consola.set_data(&app.data_display);
+        app
     }
 
     /// Handles the tick event of the terminal.
@@ -41,22 +48,5 @@ impl App {
     /// Set running to false to quit the application.
     pub fn quit(&mut self) {
         self.running = false;
-    }
-
-    pub fn increment_counter(&mut self) {
-        if let Some(res) = self.counter.checked_add(1) {
-            self.counter = res;
-        }
-    }
-
-    pub fn decrement_counter(&mut self) {
-        if let Some(res) = self.counter.checked_sub(1) {
-            self.counter = res;
-        }
-    }
-
-
-    pub fn login(&mut self) {
-        self.consola.logged_in = true;
     }
 }

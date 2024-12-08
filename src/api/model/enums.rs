@@ -225,7 +225,6 @@ pub enum WaypointType {
     FuelStation,
 }
 
-#[allow(unused)]
 #[derive(serde::Deserialize, Debug, serde::Serialize)]
 #[serde(rename_all = "camelCase", untagged)]
 pub(crate) enum ResponseData<T> {

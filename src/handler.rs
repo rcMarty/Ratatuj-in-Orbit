@@ -46,25 +46,25 @@ fn match_normal_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
 fn match_display_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
     match key_event.code {
         KeyCode::Char('w') => {
-            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Welcome;
+            app.data_display_displaying = DataDisplayDisplaying::Welcome;
         }
         KeyCode::Char('s') => {
-            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Systems;
+            app.data_display_displaying = DataDisplayDisplaying::Systems;
         }
         KeyCode::Char('y') => {
-            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Agent;
+            app.data_display_displaying = DataDisplayDisplaying::Agent;
         }
         KeyCode::Char('l') => {
-            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Loans;
+            app.data_display_displaying = DataDisplayDisplaying::Loans;
         }
         KeyCode::Char('f') => {
-            app.consola.data_display.data_display_displaying = DataDisplayDisplaying::Fleet;
+            app.data_display_displaying = DataDisplayDisplaying::Fleet;
         }
         KeyCode::Left => {
-            app.consola.data_display.data_display_displaying.prev();
+            app.data_display_displaying.prev();
         }
         KeyCode::Right => {
-            app.consola.data_display.data_display_displaying.next();
+            app.data_display_displaying.next();
         }
         _ => {}
     }

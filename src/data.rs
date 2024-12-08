@@ -11,7 +11,6 @@ pub enum DataDisplayDisplaying {
 
 #[derive(Debug)]
 pub struct DataDisplay {
-    pub data_display_displaying: DataDisplayDisplaying,
     pub welcome_message: String,
     pub systems_data: String,
     pub agent_data: Option<Agent>,
@@ -23,7 +22,6 @@ pub struct DataDisplay {
 impl Default for DataDisplay {
     fn default() -> Self {
         Self {
-            data_display_displaying: DataDisplayDisplaying::Welcome,
             welcome_message: String::from("Welcome to SpaceTraders! Press 'e' to enter editing mode."),
             systems_data: String::new(),
             agent_data: None,

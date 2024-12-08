@@ -62,12 +62,12 @@ fn console(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 fn data(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
     // Right panel: Data display
 
-    let output = match app.consola.data_display.data_display_displaying {
-        DataDisplayDisplaying::Welcome => app.consola.data_display.welcome_message.clone(),
-        DataDisplayDisplaying::Systems => app.consola.data_display.systems_data.clone(),
-        DataDisplayDisplaying::Agent => app.consola.data_display.agent_data().join("\n"),
-        DataDisplayDisplaying::Loans => app.consola.data_display.contracts_data.clone(),
-        DataDisplayDisplaying::Fleet => app.consola.data_display.ships_data.clone(),
+    let output = match app.data_display_displaying {
+        DataDisplayDisplaying::Welcome => app.data_display.borrow().welcome_message.clone(),
+        DataDisplayDisplaying::Systems => app.data_display.borrow().systems_data.clone(),
+        DataDisplayDisplaying::Agent => app.data_display.borrow().agent_data().join("\n"),
+        DataDisplayDisplaying::Loans => app.data_display.borrow().contracts_data.clone(),
+        DataDisplayDisplaying::Fleet => app.data_display.borrow().ships_data.clone(),
     };
 
     let data_display = Paragraph::new(output)
