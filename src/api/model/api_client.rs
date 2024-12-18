@@ -28,6 +28,5 @@ pub(crate) struct CachedInfo {
 pub struct SpaceTradersClient {
     pub(crate) client: reqwest::Client,
     pub(crate) token: Option<String>,
-    pub(crate) token_set: bool,
     pub(crate) cache: Option<CachedInfo>,
 }

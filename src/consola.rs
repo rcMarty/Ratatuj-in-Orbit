@@ -1,9 +1,19 @@
+mod commands;
+
 use crate::api::model::api_client::{Agent, SpaceTradersClient};
-use crate::api::model::enums::ResponseData;
+use crate::api::model::enums::{FactionSymbol, ResponseData};
 use crate::app::{AppResult, InputMode};
+use crate::consola::commands::{Commands, ListEntity};
 use crate::data::DataDisplay;
+use clap::Parser;
+use serde::Deserialize;
 use std::cell::RefCell;
 use std::rc::Rc;
+
+#[derive(Debug, Deserialize)]
+struct ApiConfig {
+    bearer_token: String,
+}
 
 #[derive(Debug)]
 pub struct Consola {
@@ -42,68 +52,72 @@ impl Consola {
 
 // COMMANDS HANDLING
 impl Consola {
-    pub async fn parse_input(&mut self, input: String) {
-        //todo do it wih clap
-        match input.to_lowercase().as_str() {
-            "help" => {
-                self.help();
+    pub async fn parse_input(&mut self, input: String) -> AppResult<()> {
+        let command = std::iter::once("dummy_program_name").chain(input.split_whitespace()).collect::<Vec<_>>();
+        let cli = commands::Cli::try_parse_from(command);
+
+
+        let cli = match cli {
+            Ok(cli) => { cli }
+            Err(err) => {
+                self.messages.append(&mut err.to_string().split("\n").map(String::from).collect::<Vec<_>>());
+                return Ok(());
             }
-            "login" => {
-                self.login().await;
+        };
+
+        match cli.command {
+            Commands::Login => { self.login().await }
+            Commands::Signup { call_sign, faction } => { self.signup(call_sign, faction).await }
+            Commands::List { entity } => {
+                match entity {
+                    ListEntity::Agent => { Ok(()) }
+                    ListEntity::Waypoints { system_name } => {
+                        let _ = self.space_traders_client.get_waypoints(system_name).await?;
+                        // self.messages.push(format!("Listing waypoints for system: {}", ));
+                        Ok(())
+                    }
+                }
             }
-            "signup" => {
-                self.signup().await;
-            }
-            "debug" => {
-                let data = Some(Agent::new(
+            Commands::Contracts { .. } => { Ok(()) }
+            Commands::Ship { .. } => { Ok(()) }
+            Commands::Debug { .. } => {
+                let data = Agent::new(
                     "123".to_string(),
                     "Ratatuj".to_string(),
                     "Earth".to_string(),
                     1000,
                     "Quantum".to_string(),
                     1,
-                ));
+                );
 
-                let wrapped: ResponseData<Agent> = ResponseData::Data { data: data.unwrap() };
+                let wrapped: ResponseData<Agent> = ResponseData::Data { data };
 
-                let json = serde_json::to_string_pretty(&wrapped).unwrap();
+                let mut json = serde_json::to_string_pretty(&wrapped).unwrap().split("\n").map(String::from).collect::<Vec<_>>();
 
-                self.messages.push(json);
-            }
-            _ => {
-                self.messages.append(&mut vec![
-                    "Command not found or not yet supported.".to_string(),
-                    "Write 'help' for additional info.".to_string(),
-                ]);
+                self.messages.append(&mut json);
+                Ok(())
             }
         }
     }
 
-    pub fn help(&mut self) {
-        self.messages.append(&mut vec![
-            "Sáhodlouhá řeč o této konzoli a o projektu Ratatuj in Orbit.".to_string(),
-            ". . .".to_string(),
-            "Available commands:".to_string(),
-            "help - display this message".to_string(),
-            "login - login to SpaceTraders".to_string(),
-            "signup - create a new account".to_string(),
-            "ship - view ship information".to_string(),
-            "fleet - view fleet information".to_string(),
-            "quit - exit the application".to_string(),
-        ]);
-    }
-
-    pub async fn signup(&mut self) -> AppResult<()> {
+    pub async fn signup(&mut self, name: String, faction_symbol: Option<FactionSymbol>) -> AppResult<()> {
         self.messages.push("Signing up...".to_string());
-        self.messages.push("Signing up as Ratatuj with :".to_string());
-        SpaceTradersClient::new().register("Ratatuj".to_string(), Some(crate::api::model::enums::FactionSymbol::Quantum)).await?;
-
+        let client = SpaceTradersClient::new();
+        client.register(name.clone(), faction_symbol).await?;
+        self.messages.push(format!("Signed up as {}", name));
         Ok(())
     }
 
     pub async fn login(&mut self) -> AppResult<()> {
-        let bearer = String::from("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZGVudGlmaWVyIjoiREZHSkgiLCJ2ZXJzaW9uIjoidjIuMi4wIiwicmVzZXRfZGF0ZSI6IjIwMjQtMTAtMjciLCJpYXQiOjE3MzM0OTE1MzgsInN1YiI6ImFnZW50LXRva2VuIn0.zN42Y-Y4U5djTUPQUwhGIsruVJ-VxIBz8qDsf2RsmRPyKQ_E02daduJ7wgBZivErSWJjLfR4seEj-qlCH4vbij3aCDwDA7RvNnFZRTmgEQlIuneH6UFK7_0uDIO_lXGqGkx7ae-TBKGXS67JK2Yad7_ZDkWVN_1tVMesw7IUC_xPwMwhWPVML2Bobj9vA1nvWDXstVVeqTUdV2khboahTsDuvKRG0Dlt2WxQ4IVAcssABjjSFBuLqIl25CGJ14JPfxnwZP0keXGbQ1NgZsUOZDki40JbDTN-innGsLqszkY8UtWLPYRJk1GVlD3P8p8K9UJTkmr9qJQpgiKkForK2w");
-        self.space_traders_client.token = Some(bearer);
+        let token = match std::fs::read_to_string("token.txt") {
+            Ok(str) => { str }
+            Err(err) => {
+                self.messages.push(format!("Error reading token file: {}", err));
+                return Err(Box::new(err));
+            }
+        };
+
+        self.space_traders_client.token = Some(token);
 
         match self.space_traders_client.login().await {
             Ok(agent) => {

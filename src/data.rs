@@ -1,6 +1,6 @@
 use crate::api::model::api_client::Agent;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum DataDisplayDisplaying {
     Welcome,
     Systems,

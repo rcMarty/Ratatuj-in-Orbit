@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
+use std::str::FromStr;
 
 #[derive(serde::Deserialize, Debug, Clone, Copy, serde::Serialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -9,6 +10,21 @@ pub enum FactionSymbol {
     Galactic,
     Quantum,
     Dominion,
+}
+
+impl FromStr for FactionSymbol {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "cosmic" => Ok(FactionSymbol::Cosmic),
+            "void" => Ok(FactionSymbol::Void),
+            "galactic" => Ok(FactionSymbol::Galactic),
+            "quantum" => Ok(FactionSymbol::Quantum),
+            "dominion" => Ok(FactionSymbol::Dominion),
+            _ => Err(format!("Invalid faction symbol: {}", s)),
+        }
+    }
 }
 
 

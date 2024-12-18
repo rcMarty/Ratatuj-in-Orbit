@@ -23,7 +23,6 @@ impl Default for SpaceTradersClient {
         Self {
             client: reqwest::Client::new(),
             token: None,
-            token_set: false,
             cache: None,
         }
     }
@@ -34,12 +33,11 @@ impl SpaceTradersClient {
         Self {
             client: reqwest::Client::new(),
             token: None,
-            token_set: false,
             cache: None,
         }
     }
 
-    pub async fn register(mut self, call_sign: String, faction: Option<FactionSymbol>) -> anyhow::Result<()> {
+    pub async fn register(mut self, call_sign: String, faction: Option<FactionSymbol>) -> anyhow::Result<Self> {
         let response = self.client.post("https://api.spacetraders.io/v2/register")
             .header("Content-Type", "application/json")
             .json(&json!({
@@ -63,14 +61,13 @@ impl SpaceTradersClient {
             Ok(ResponseData::PaginatedData { .. }) => { Err(anyhow::anyhow!("Sign up shouldnt have Paginated Data")) }
             Ok(ResponseData::Data { data }) => {
                 self.token = Some(data.token);
-                self.token_set = true;
                 self.cache = Some(CachedInfo {
                     agent: data.agent,
                     contracts: vec![data.contract],
                     faction: data.faction,
                     ships: vec![data.ship],
                 });
-                Ok(())
+                Ok(self)
             }
             Ok(ResponseData::Error { error }) => {
                 Err(anyhow::anyhow!("Error registering: {}", error.message))
@@ -108,16 +105,6 @@ impl SpaceTradersClient {
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send().await?;
 
-
-        #[derive(serde::Deserialize, Debug)]
-        #[serde(rename_all = "camelCase")]
-        pub struct RegistrationResponse {
-            token: String,
-            agent: Agent,
-            contract: Contract,
-            faction: Faction,
-            ship: Ship,
-        }
 
         match response.json::<ResponseData<Vec<String>>>().await {
             Ok(ResponseData::PaginatedData { .. }) => { Err(anyhow::anyhow!("Systems shouldnt have Paginated Data")) }

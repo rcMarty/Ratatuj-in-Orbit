@@ -1,16 +1,20 @@
 use crate::app::{App, InputMode};
 use crate::data::DataDisplayDisplaying;
+use crossterm::style::Attribute::Bold;
+use ratatui::layout::Alignment::Center;
 use ratatui::layout::{Constraint, Direction, Layout, Position, Rect};
 use ratatui::prelude::{Color, Style, Stylize};
+use ratatui::widgets::BorderType::Double;
 use ratatui::widgets::{Borders, Padding};
 use ratatui::{
     widgets::{Block, Paragraph},
     Frame,
 };
+use std::rc::Rc;
 
 /// Renders the user interface widgets.
 pub fn render(app: &mut App, frame: &mut Frame) {
-    let chunks = Layout::default()
+    let [main_data, command_line ] = Layout::default()
         .direction(Direction::Vertical)
         .constraints(
             [
@@ -19,9 +23,9 @@ pub fn render(app: &mut App, frame: &mut Frame) {
             ]
                 .as_ref(),
         )
-        .split(frame.area());
+        .areas(frame.area());
 
-    let horizontal_chunks = Layout::default()
+    let [consola, data_rect] = Layout::default()
         .direction(Direction::Horizontal)
         .constraints(
             [
@@ -30,12 +34,12 @@ pub fn render(app: &mut App, frame: &mut Frame) {
             ]
                 .as_ref(),
         )
-        .split(chunks[0]);
+        .areas(main_data);
 
 
-    console(app, frame, horizontal_chunks[0]);
-    data(app, frame, horizontal_chunks[1]);
-    input_line(app, frame, chunks[1]);
+    console(app, frame, consola);
+    data(app, frame, data_rect);
+    input_line(app, frame, command_line);
 }
 
 
@@ -51,9 +55,7 @@ fn console(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
             .borders(Borders::ALL)
             .padding(Padding::new(0, 0, (height as i32 - lines as i32).max(0) as u16, 0))
         )
-        .style(Style::default().fg(Color::Green))
-
-        ;
+        .style(Style::default().fg(Color::Green));
 
     frame.render_widget(console, render_chunk);
 }
@@ -61,6 +63,35 @@ fn console(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 
 fn data(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
     // Right panel: Data display
+
+    let [menu, data] = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints(
+            [
+                Constraint::Length(3), // Buttons
+                Constraint::Min(1),    // Data
+            ]
+                .as_ref(),
+        )
+        .areas(render_chunk);
+
+    // Split the buttons part into four horizontal chunks
+    let button_chunks = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints(
+            [
+                Constraint::Percentage(25),
+                Constraint::Percentage(25),
+                Constraint::Percentage(25),
+                Constraint::Percentage(25),
+            ]
+                .as_ref(),
+        )
+        .split(menu);
+
+    // Render the buttons
+    tabs_buttons(app, frame, button_chunks);
+
 
     let output = match app.data_display_displaying {
         DataDisplayDisplaying::Welcome => app.data_display.borrow().welcome_message.clone(),
@@ -74,7 +105,7 @@ fn data(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
         .block(Block::default().title("Data").borders(Borders::ALL))
         .style(Style::default().fg(Color::Green));
 
-    frame.render_widget(data_display, render_chunk);
+    frame.render_widget(data_display, data);
 }
 
 fn input_line(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
@@ -121,3 +152,34 @@ fn input_line(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 }
 
 
+fn tabs_buttons(app: &mut App, frame: &mut Frame, render_chunk: Rc<[Rect]>) {
+    let buttons = [
+        ("Systems", DataDisplayDisplaying::Systems),
+        ("Agent", DataDisplayDisplaying::Agent),
+        ("Contracts", DataDisplayDisplaying::Loans),
+        ("Ship", DataDisplayDisplaying::Fleet),
+    ];
+
+    for (i, (label, state)) in buttons.iter().enumerate() {
+        let style = if app.data_display_displaying == *state {
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Bold.into())
+        } else {
+            Style::default().fg(Color::Green)
+        };
+
+        let block = if app.data_display_displaying == *state {
+            Block::default().borders(Borders::ALL).border_type(Double)
+        } else {
+            Block::default().borders(Borders::ALL)
+        };
+
+        let button = Paragraph::new(*label)
+            .block(block)
+            .style(style)
+            .alignment(Center);
+
+        frame.render_widget(button, render_chunk[i]);
+    }
+}
