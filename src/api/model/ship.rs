@@ -1,21 +1,23 @@
 use crate::api::model::enums::{Deposit, MountSymbol, ShipType};
-use crate::api::model::nav::{Cargo, Crew, Engine, Frame, Fuel, InnerShipType, Module, Nav, Reactor, Registration, Requirements, ShipyardTransaction};
+use crate::api::model::nav::{Cargo, Cooldown, Crew, Engine, Frame, Fuel, InnerShipType, Module, Nav, Reactor, Registration, Requirements, ShipyardTransaction};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Ship {
     pub(crate) symbol: String,
-    pub(crate) registration: Registration,
     pub(crate) nav: Nav,
     pub(crate) crew: Crew,
-    pub(crate) frame: Frame,
+    pub(crate) fuel: Fuel,
+    pub(crate) cooldown: Cooldown,
     pub(crate) reactor: Reactor,
     pub(crate) engine: Engine,
     pub(crate) modules: Vec<Module>,
     pub(crate) mounts: Vec<Mount>,
+    //pub(crate) frame: Frame,
+    pub(crate) registration: Registration,
     pub(crate) cargo: Cargo,
-    pub(crate) fuel: Fuel,
+
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]
@@ -25,7 +27,7 @@ pub(crate) struct Mount {
     name: String,
     description: String,
     strength: u32,
-    deposits: Vec<Deposit>,
+    deposits: Option<Vec<Deposit>>,
     requirements: Requirements,
 }
 

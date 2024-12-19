@@ -16,10 +16,10 @@ pub struct Nav {
 #[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Route {
+    pub(crate) origin: Location,
     pub(crate) destination: Location,
-    pub(crate) departure: Location,
-    departure_time: DateTime<Utc>,
-    arrival: DateTime<Utc>,
+    pub(crate) arrival: DateTime<Utc>,
+    pub(crate) departure_time: DateTime<Utc>,
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]
@@ -37,8 +37,8 @@ pub(crate) struct Location {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Crew {
     pub(crate) current: i32,
-    pub(crate) required: i32,
     pub(crate) capacity: i32,
+    pub(crate) required: i32,
     pub(crate) rotation: Rotation,
     pub(crate) morale: u8,
     pub(crate) wages: u32,
@@ -57,7 +57,7 @@ pub(crate) struct Fuel {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Consumed {
     pub(crate) amount: u32,
-    timestamp: chrono::DateTime<chrono::Utc>,
+    pub(crate) timestamp: DateTime<Utc>,
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]
@@ -66,10 +66,11 @@ pub(crate) struct Frame {
     pub(crate) symbol: FrameSymbol,
     pub(crate) name: String,
     pub(crate) description: String,
-    pub(crate) condition: u8,
     pub(crate) module_slots: u32,
     pub(crate) mounting_points: u32,
     pub(crate) fuel_capacity: u32,
+    pub(crate) condition: u8,
+    pub(crate) integrity: u32,
     pub(crate) requirements: Requirements,
 }
 
@@ -81,6 +82,7 @@ pub(crate) struct Reactor {
     pub(crate) name: String,
     pub(crate) description: String,
     pub(crate) condition: u8,
+    pub(crate) integrity: u32,
     pub(crate) power_output: u32,
     pub(crate) requirements: Requirements,
 }
@@ -93,6 +95,7 @@ pub(crate) struct Engine {
     pub(crate) name: String,
     pub(crate) description: String,
     pub(crate) condition: u8,
+    pub(crate) integrity: u32,
     pub(crate) speed: u32,
     pub(crate) requirements: Requirements,
 }
@@ -102,10 +105,10 @@ pub(crate) struct Engine {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Module {
     pub(crate) symbol: ModuleSymbol,
-    pub(crate) capacity: Option<u32>,
-    pub(crate) range: Option<u32>,
     pub(crate) name: String,
     pub(crate) description: String,
+    pub(crate) capacity: Option<u32>,
+    pub(crate) range: Option<u32>,
     pub(crate) requirements: Requirements,
 }
 
@@ -187,7 +190,6 @@ pub struct Cooldown {
     ship_symbol: String,
     total_seconds: u32,
     remaining_seconds: u32,
-    expiration: DateTime<Utc>,
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]

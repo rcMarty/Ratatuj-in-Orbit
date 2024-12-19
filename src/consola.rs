@@ -53,7 +53,7 @@ impl Consola {
 // COMMANDS HANDLING
 impl Consola {
     pub async fn parse_input(&mut self, input: String) -> AppResult<()> {
-        let command = std::iter::once("dummy_program_name").chain(input.split_whitespace()).collect::<Vec<_>>();
+        let command = std::iter::once("").chain(input.split_whitespace()).collect::<Vec<_>>();
         let cli = commands::Cli::try_parse_from(command);
 
 
@@ -103,8 +103,17 @@ impl Consola {
     pub async fn signup(&mut self, name: String, faction_symbol: Option<FactionSymbol>) -> AppResult<()> {
         self.messages.push("Signing up...".to_string());
         let client = SpaceTradersClient::new();
-        client.register(name.clone(), faction_symbol).await?;
-        self.messages.push(format!("Signed up as {}", name));
+        match client.signup(name.clone(), faction_symbol).await {
+            Ok(client) => {
+                self.space_traders_client = client;
+                let id = self.space_traders_client.cache.as_ref().unwrap().agent.account_id.clone();
+                self.messages.push(format!("Signed up with id: {}", id));
+            }
+            Err(err) => {
+                err.to_string().split("\n").for_each(|s| self.messages.push(s.to_string()));
+            }
+        }
+
         Ok(())
     }
 

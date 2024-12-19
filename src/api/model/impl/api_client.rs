@@ -37,15 +37,16 @@ impl SpaceTradersClient {
         }
     }
 
-    pub async fn register(mut self, call_sign: String, faction: Option<FactionSymbol>) -> anyhow::Result<Self> {
+    pub async fn signup(mut self, call_sign: String, faction: Option<FactionSymbol>) -> anyhow::Result<Self> {
         let response = self.client.post("https://api.spacetraders.io/v2/register")
             .header("Content-Type", "application/json")
             .json(&json!({
                 "symbol": call_sign,
-                "faction": faction
+                "faction": faction.unwrap_or(FactionSymbol::Cosmic)
             }))
             .send()
             .await;
+
 
         #[derive(serde::Deserialize, Debug)]
         #[serde(rename_all = "camelCase")]
@@ -70,9 +71,12 @@ impl SpaceTradersClient {
                 Ok(self)
             }
             Ok(ResponseData::Error { error }) => {
-                Err(anyhow::anyhow!("Error registering: {}", error.message))
+                let err_message = error.data.unwrap_or(std::collections::HashMap::new()).get("symbol").unwrap().join("\n");
+                Err(anyhow::anyhow!("Error registering: {} \n{:?}", error.message, err_message))
             }
-            Err(e) => { Err(anyhow::anyhow!(e)) }
+            Err(e) => {
+                Err(anyhow::anyhow!("something went wrong when deserializing json {:?}",e))
+            }
         }
     }
 

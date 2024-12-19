@@ -5,7 +5,7 @@ use ratatui::layout::Alignment::Center;
 use ratatui::layout::{Constraint, Direction, Layout, Position, Rect};
 use ratatui::prelude::{Color, Style, Stylize};
 use ratatui::widgets::BorderType::Double;
-use ratatui::widgets::{Borders, Padding};
+use ratatui::widgets::{Borders, Padding, Wrap};
 use ratatui::{
     widgets::{Block, Paragraph},
     Frame,
@@ -37,13 +37,13 @@ pub fn render(app: &mut App, frame: &mut Frame) {
         .areas(main_data);
 
 
-    console(app, frame, consola);
+    consola_r(app, frame, consola);
     data(app, frame, data_rect);
     input_line(app, frame, command_line);
 }
 
 
-fn console(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
+fn consola_r(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 
     // Left panel: Console
     let height = (render_chunk.height - 2) as usize;
@@ -55,7 +55,8 @@ fn console(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
             .borders(Borders::ALL)
             .padding(Padding::new(0, 0, (height as i32 - lines as i32).max(0) as u16, 0))
         )
-        .style(Style::default().fg(Color::Green));
+        .style(Style::default().fg(Color::Green))
+        .wrap(Wrap { trim: true });
 
     frame.render_widget(console, render_chunk);
 }

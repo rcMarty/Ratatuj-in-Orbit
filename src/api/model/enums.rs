@@ -261,7 +261,8 @@ pub(crate) struct Meta {
 pub struct ResponseError {
     code: i32,
     pub(crate) message: String,
-    data: Option<serde_json::Value>,
+    //pub(crate) data: Option<serde_json::Value>,
+    pub(crate) data: Option<std::collections::HashMap<String, Vec<String>>>,
 }
 
 impl Display for ResponseError {
