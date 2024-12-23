@@ -5,4 +5,4 @@ mod faction;
 mod nav;
 mod ship;
 mod r#impl;
-mod waypoint;
+pub(crate) mod waypoint;

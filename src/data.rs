@@ -1,7 +1,8 @@
 use crate::api::model::api_client::Agent;
+use crate::api::model::waypoint::Waypoint;
 
 #[derive(Debug, PartialEq)]
-pub enum DataDisplayDisplaying {
+pub enum DisplayState {
     Welcome,
     Systems,
     Agent,
@@ -12,7 +13,7 @@ pub enum DataDisplayDisplaying {
 #[derive(Debug)]
 pub struct DataDisplay {
     pub welcome_message: String,
-    pub systems_data: String,
+    pub systems_data: Vec<Waypoint>,
     pub agent_data: Option<Agent>,
     pub contracts_data: String,
     pub faction_data: String,
@@ -23,7 +24,7 @@ impl Default for DataDisplay {
     fn default() -> Self {
         Self {
             welcome_message: String::from("Welcome to SpaceTraders! Press 'e' to enter editing mode."),
-            systems_data: String::new(),
+            systems_data: Vec::new(),
             agent_data: None,
             contracts_data: String::new(),
             faction_data: String::new(),
@@ -48,25 +49,32 @@ impl DataDisplay {
             vec![String::from("No agent data available.")]
         }
     }
+
+    pub fn systems_data(&self) -> Vec<String> {
+        self.systems_data.iter().map(|waypoint| {
+            format!("System: {} - Waypoint: {} - Type: {:?} \n X: {} - Y: {} - Orbitals: {:?} - Faction Trait: {:?}",
+                    waypoint.system_symbol, waypoint.symbol, waypoint.waypoint_type, waypoint.x, waypoint.y, waypoint.orbitals, waypoint.faction_trait)
+        }).collect()
+    }
 }
 
-impl DataDisplayDisplaying {
+impl DisplayState {
     pub fn next(&mut self) {
         match self {
-            DataDisplayDisplaying::Welcome => *self = DataDisplayDisplaying::Systems,
-            DataDisplayDisplaying::Systems => *self = DataDisplayDisplaying::Agent,
-            DataDisplayDisplaying::Agent => *self = DataDisplayDisplaying::Loans,
-            DataDisplayDisplaying::Loans => *self = DataDisplayDisplaying::Fleet,
-            DataDisplayDisplaying::Fleet => *self = DataDisplayDisplaying::Welcome,
+            DisplayState::Welcome => *self = DisplayState::Systems,
+            DisplayState::Systems => *self = DisplayState::Agent,
+            DisplayState::Agent => *self = DisplayState::Loans,
+            DisplayState::Loans => *self = DisplayState::Fleet,
+            DisplayState::Fleet => *self = DisplayState::Welcome,
         }
     }
     pub fn prev(&mut self) {
         match self {
-            DataDisplayDisplaying::Welcome => *self = DataDisplayDisplaying::Fleet,
-            DataDisplayDisplaying::Systems => *self = DataDisplayDisplaying::Welcome,
-            DataDisplayDisplaying::Agent => *self = DataDisplayDisplaying::Systems,
-            DataDisplayDisplaying::Loans => *self = DataDisplayDisplaying::Agent,
-            DataDisplayDisplaying::Fleet => *self = DataDisplayDisplaying::Loans,
+            DisplayState::Welcome => *self = DisplayState::Fleet,
+            DisplayState::Systems => *self = DisplayState::Welcome,
+            DisplayState::Agent => *self = DisplayState::Systems,
+            DisplayState::Loans => *self = DisplayState::Agent,
+            DisplayState::Fleet => *self = DisplayState::Loans,
         }
     }
 }

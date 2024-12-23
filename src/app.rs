@@ -1,5 +1,5 @@
 use crate::consola::Consola;
-use crate::data::{DataDisplay, DataDisplayDisplaying};
+use crate::data::{DataDisplay, DisplayState};
 use std::cell::RefCell;
 use std::error;
 use std::rc::Rc;
@@ -14,7 +14,7 @@ pub struct App {
     // input for console and so on
     pub consola: Consola,
     pub data_display: Rc<RefCell<DataDisplay>>,
-    pub data_display_displaying: DataDisplayDisplaying,
+    pub display_state: DisplayState,
 }
 
 #[derive(Debug)]
@@ -29,7 +29,7 @@ impl Default for App {
             running: true,
             consola: Consola::default(),
             data_display: Rc::new(RefCell::new(DataDisplay::default())),
-            data_display_displaying: DataDisplayDisplaying::Welcome,
+            display_state: DisplayState::Welcome,
         }
     }
 }

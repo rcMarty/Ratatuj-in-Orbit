@@ -1,5 +1,5 @@
 use crate::app::{App, InputMode};
-use crate::data::DataDisplayDisplaying;
+use crate::data::DisplayState;
 use crossterm::style::Attribute::Bold;
 use ratatui::layout::Alignment::Center;
 use ratatui::layout::{Constraint, Direction, Layout, Position, Rect};
@@ -94,12 +94,13 @@ fn data(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
     tabs_buttons(app, frame, button_chunks);
 
 
-    let output = match app.data_display_displaying {
-        DataDisplayDisplaying::Welcome => app.data_display.borrow().welcome_message.clone(),
-        DataDisplayDisplaying::Systems => app.data_display.borrow().systems_data.clone(),
-        DataDisplayDisplaying::Agent => app.data_display.borrow().agent_data().join("\n"),
-        DataDisplayDisplaying::Loans => app.data_display.borrow().contracts_data.clone(),
-        DataDisplayDisplaying::Fleet => app.data_display.borrow().ships_data.clone(),
+    let output = match app.display_state {
+        DisplayState::Welcome => app.data_display.borrow().welcome_message.clone(),
+        DisplayState::Systems => app.data_display.borrow().systems_data().join("\n"),
+
+        DisplayState::Agent => app.data_display.borrow().agent_data().join("\n"),
+        DisplayState::Loans => app.data_display.borrow().contracts_data.clone(),
+        DisplayState::Fleet => app.data_display.borrow().ships_data.clone(),
     };
 
     let data_display = Paragraph::new(output)
@@ -155,14 +156,14 @@ fn input_line(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 
 fn tabs_buttons(app: &mut App, frame: &mut Frame, render_chunk: Rc<[Rect]>) {
     let buttons = [
-        ("Systems", DataDisplayDisplaying::Systems),
-        ("Agent", DataDisplayDisplaying::Agent),
-        ("Contracts", DataDisplayDisplaying::Loans),
-        ("Ship", DataDisplayDisplaying::Fleet),
+        ("Systems", DisplayState::Systems),
+        ("Agent", DisplayState::Agent),
+        ("Contracts", DisplayState::Loans),
+        ("Ship", DisplayState::Fleet),
     ];
 
     for (i, (label, state)) in buttons.iter().enumerate() {
-        let style = if app.data_display_displaying == *state {
+        let style = if app.display_state == *state {
             Style::default()
                 .fg(Color::Yellow)
                 .add_modifier(Bold.into())
@@ -170,7 +171,7 @@ fn tabs_buttons(app: &mut App, frame: &mut Frame, render_chunk: Rc<[Rect]>) {
             Style::default().fg(Color::Green)
         };
 
-        let block = if app.data_display_displaying == *state {
+        let block = if app.display_state == *state {
             Block::default().borders(Borders::ALL).border_type(Double)
         } else {
             Block::default().borders(Borders::ALL)

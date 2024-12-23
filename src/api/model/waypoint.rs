@@ -1,16 +1,21 @@
 use crate::api::model::enums::WaypointType;
 use crate::api::model::faction::FactionTrait;
+use serde::{Deserialize, Serialize};
 
-struct Waypoint {
-    system_symbol: String,
-    symbol: String,
-    waypoint_type: WaypointType,
-    x: i32,
-    y: i32,
-    orbitals: Vec<Symbol>,
-    faction_trait: Vec<FactionTrait>,
+#[derive(Deserialize, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Waypoint {
+    pub(crate) system_symbol: String,
+    pub(crate) symbol: String,
+    pub(crate) waypoint_type: WaypointType,
+    pub(crate) x: i32,
+    pub(crate) y: i32,
+    pub(crate) orbitals: Vec<Symbol>,
+    pub(crate) faction_trait: Vec<FactionTrait>,
 }
 
-struct Symbol {
-    symbol: String,
+#[derive(Deserialize, Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Symbol {
+    pub(crate) symbol: String,
 }

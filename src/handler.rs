@@ -1,5 +1,5 @@
 use crate::app::{App, AppResult, InputMode};
-use crate::data::DataDisplayDisplaying;
+use crate::data::DisplayState;
 use crossterm::event::KeyEventKind;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -46,25 +46,25 @@ fn match_normal_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
 fn match_display_mode(key_event: KeyEvent, app: &mut App) -> AppResult<()> {
     match key_event.code {
         KeyCode::Char('w') => {
-            app.data_display_displaying = DataDisplayDisplaying::Welcome;
+            app.display_state = DisplayState::Welcome;
         }
         KeyCode::Char('s') => {
-            app.data_display_displaying = DataDisplayDisplaying::Systems;
+            app.display_state = DisplayState::Systems;
         }
         KeyCode::Char('y') => {
-            app.data_display_displaying = DataDisplayDisplaying::Agent;
+            app.display_state = DisplayState::Agent;
         }
         KeyCode::Char('l') => {
-            app.data_display_displaying = DataDisplayDisplaying::Loans;
+            app.display_state = DisplayState::Loans;
         }
         KeyCode::Char('f') => {
-            app.data_display_displaying = DataDisplayDisplaying::Fleet;
+            app.display_state = DisplayState::Fleet;
         }
         KeyCode::Left => {
-            app.data_display_displaying.prev();
+            app.display_state.prev();
         }
         KeyCode::Right => {
-            app.data_display_displaying.next();
+            app.display_state.next();
         }
         _ => {}
     }

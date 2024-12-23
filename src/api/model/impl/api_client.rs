@@ -3,6 +3,7 @@ use crate::api::model::contract::Contract;
 use crate::api::model::enums::{FactionSymbol, ResponseData};
 use crate::api::model::faction::Faction;
 use crate::api::model::ship::Ship;
+use crate::api::model::waypoint::Waypoint;
 use serde_json::json;
 
 impl Agent {
@@ -100,7 +101,7 @@ impl SpaceTradersClient {
         }
     }
 
-    pub async fn get_waypoints(&self, symbol: String) -> anyhow::Result<()> {
+    pub async fn get_waypoints(&self, symbol: String) -> anyhow::Result<Waypoint> {
         //waypoint is in format xx-aaaa-bb and system is only xx-aaaa
         let waypoint = symbol.split("-").collect::<Vec<&str>>();
         if waypoint.len() != 3 { return Err(anyhow::anyhow!("Invalid waypoint format. Correct format is xx-aaaa-bb")); }
@@ -110,13 +111,10 @@ impl SpaceTradersClient {
             .send().await?;
 
 
-        match response.json::<ResponseData<Vec<String>>>().await {
+        match response.json::<ResponseData<Waypoint>>().await {
             Ok(ResponseData::PaginatedData { .. }) => { Err(anyhow::anyhow!("Systems shouldnt have Paginated Data")) }
             Ok(ResponseData::Data { data }) => {
-                for system in data {
-                    println!("{}", system);
-                }
-                Ok(())
+                Ok(data)
             }
             Ok(ResponseData::Error { error }) => {
                 Err(anyhow::anyhow!("Error getting systems: {}", error.message))

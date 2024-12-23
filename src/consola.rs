@@ -72,9 +72,7 @@ impl Consola {
                 match entity {
                     ListEntity::Agent => { Ok(()) }
                     ListEntity::Waypoints { system_name } => {
-                        let _ = self.space_traders_client.get_waypoints(system_name).await?;
-                        // self.messages.push(format!("Listing waypoints for system: {}", ));
-                        Ok(())
+                        self.get_waypoints(system_name).await
                     }
                 }
             }
@@ -142,6 +140,21 @@ impl Consola {
         }
 
         Ok(())
+    }
+
+    pub async fn get_waypoints(&mut self, system_name: String) -> AppResult<()> {
+        match self.space_traders_client.get_waypoints(system_name.clone()).await {
+            Ok(waypoint) => {
+                self.data_display.as_ref().unwrap().borrow_mut().systems_data.push(waypoint);
+                self.messages.push(format!("Listing waypoints for system: {}", system_name));
+            }
+            Err(err) => {
+                self.messages.push(format!("Error getting waypoints for system: {}", system_name));
+                self.messages.push(err.to_string());
+            }
+        }
+        Ok(())
+        // self.messages.push(format!("Listing waypoints for system: {}", ));
     }
 }
 
