@@ -96,16 +96,16 @@ fn data(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 
     let output = match app.display_state {
         DisplayState::Welcome => app.data_display.borrow().welcome_message.clone(),
-        DisplayState::Systems => app.data_display.borrow().systems_data().join("\n"),
-
         DisplayState::Agent => app.data_display.borrow().agent_data().join("\n"),
-        DisplayState::Loans => app.data_display.borrow().contracts_data.clone(),
-        DisplayState::Fleet => app.data_display.borrow().ships_data.clone(),
+        DisplayState::Systems => app.data_display.borrow().systems_data().join("\n"),
+        DisplayState::Contracts => app.data_display.borrow().contracts_data().join("\n"),
+        DisplayState::Ship => app.data_display.borrow().ships_data().join("\n"),
     };
 
     let data_display = Paragraph::new(output)
         .block(Block::default().title("Data").borders(Borders::ALL))
-        .style(Style::default().fg(Color::Green));
+        .style(Style::default().fg(Color::Green))
+        .wrap(Wrap { trim: true });
 
     frame.render_widget(data_display, data);
 }
@@ -156,10 +156,10 @@ fn input_line(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
 
 fn tabs_buttons(app: &mut App, frame: &mut Frame, render_chunk: Rc<[Rect]>) {
     let buttons = [
-        ("Systems", DisplayState::Systems),
         ("Agent", DisplayState::Agent),
-        ("Contracts", DisplayState::Loans),
-        ("Ship", DisplayState::Fleet),
+        ("Systems", DisplayState::Systems),
+        ("Contracts", DisplayState::Contracts),
+        ("Ship", DisplayState::Ship),
     ];
 
     for (i, (label, state)) in buttons.iter().enumerate() {

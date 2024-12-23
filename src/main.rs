@@ -1,6 +1,6 @@
-use std::io;
-
+use clap::Parser;
 use ratatui::{backend::CrosstermBackend, Terminal};
+use std::io;
 
 use crate::{
     app::{App, AppResult},
@@ -18,10 +18,23 @@ mod consola;
 mod data;
 
 
+fn get_args() -> Option<String> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() > 1 {
+        return Some(args[1].clone());
+    }
+    None
+}
+
 #[tokio::main]
 async fn main() -> AppResult<()> {
+
+
+    //load from startup parameters file where is token via serde
+    let path_to_token = get_args();
+    // let path_to_token = Some("token.txt".to_string());
     // Create an application.
-    let mut app = App::new();
+    let mut app = App::new(path_to_token);
 
     // Initialize the terminal user interface.
     let backend = CrosstermBackend::new(io::stdout());

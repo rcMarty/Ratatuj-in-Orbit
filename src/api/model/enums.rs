@@ -1,8 +1,9 @@
+use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 use std::str::FromStr;
 
-#[derive(serde::Deserialize, Debug, Clone, Copy, serde::Serialize, PartialEq, Eq)]
+#[derive(serde::Deserialize, Debug, Clone, Copy, serde::Serialize, PartialEq, Eq, ValueEnum)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum FactionSymbol {
     Cosmic,
@@ -28,7 +29,7 @@ impl FromStr for FactionSymbol {
 }
 
 
-#[derive(serde::Deserialize, Debug, serde::Serialize, PartialEq, Eq)]
+#[derive(serde::Deserialize, Debug, serde::Serialize, PartialEq, Eq, Clone)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum ContractType {
     Procurement,
@@ -107,25 +108,43 @@ pub(crate) enum EngineSymbol {
 #[derive(Deserialize, Debug, Serialize, PartialEq, Eq, Clone, Copy)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum ModuleSymbol {
+    #[serde(rename = "MODULE_MINERAL_PROCESSOR_I")]
     ModuleMineralProcessorI,
+    #[serde(rename = "MODULE_GAS_PROCESSOR_I")]
+    ModuleGasProcessorI,
+    #[serde(rename = "MODULE_CARGO_HOLD_I")]
     ModuleCargoHoldI,
+    #[serde(rename = "MODULE_CARGO_HOLD_II")]
+    ModuleCargoHoldII,
+    #[serde(rename = "MODULE_CARGO_HOLD_III")]
+    ModuleCargoHoldIII,
+    #[serde(rename = "MODULE_CREW_QUARTERS_I")]
     ModuleCrewQuartersI,
+    #[serde(rename = "MODULE_ENVOY_QUARTERS_I")]
     ModuleEnvoyQuartersI,
+    #[serde(rename = "MODULE_PASSENGER_CABIN_I")]
     ModulePassengerCabinI,
+    #[serde(rename = "MODULE_MICRO_REFINERY_I")]
     ModuleMicroRefineryI,
+    #[serde(rename = "MODULE_ORE_REFINERY_I")]
     ModuleOreRefineryI,
+    #[serde(rename = "MODULE_FUEL_REFINERY_I")]
     ModuleFuelRefineryI,
+    #[serde(rename = "MODULE_SCIENCE_LAB_I")]
     ModuleScienceLabI,
+    #[serde(rename = "MODULE_JUMP_DRIVE_I")]
     ModuleJumpDriveI,
     #[serde(rename = "MODULE_JUMP_DRIVE_II")]
     ModuleJumpDriveII,
     #[serde(rename = "MODULE_JUMP_DRIVE_III")]
     ModuleJumpDriveIII,
+    #[serde(rename = "MODULE_WARP_DRIVE_I")]
     ModuleWarpDriveI,
     #[serde(rename = "MODULE_WARP_DRIVE_II")]
     ModuleWarpDriveII,
     #[serde(rename = "MODULE_WARP_DRIVE_III")]
     ModuleWarpDriveIII,
+    #[serde(rename = "MODULE_SHIELD_GENERATOR_I")]
     ModuleShieldGeneratorI,
     #[serde(rename = "MODULE_SHIELD_GENERATOR_II")]
     ModuleShieldGeneratorII,
@@ -261,8 +280,8 @@ pub(crate) struct Meta {
 pub struct ResponseError {
     code: i32,
     pub(crate) message: String,
-    //pub(crate) data: Option<serde_json::Value>,
-    pub(crate) data: Option<std::collections::HashMap<String, Vec<String>>>,
+    pub(crate) data: Option<serde_json::Value>,
+    //pub(crate) data: Option<std::collections::HashMap<String, Vec<String>>>,
 }
 
 impl Display for ResponseError {

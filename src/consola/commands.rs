@@ -12,14 +12,13 @@ pub(crate) struct Cli {
 #[derive(Debug, Subcommand)]
 pub(crate) enum Commands {
     #[command(about = "Login to SpaceTraders API via token stored in env file")]
-    Login,
+    Info,
 
     #[command(about = "Register a new account with SpaceTraders API")]
     Signup {
-        #[arg(name = "call-sign")]
-        call_sign: String,
-        #[arg(name = "faction", short, long)]
+        #[clap(name = "faction", short, long, value_enum)]
         faction: Option<FactionSymbol>,
+        call_sign: String,
     },
 
     List {
@@ -48,11 +47,12 @@ pub(crate) enum ListEntity {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum ContractAction {
-    Show,
+    Show { page: Option<i32>, limit: Option<i32> },
     Accept { contract_id: String },
 }
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum ShipAction {
+    Search { waypoint: String },
     Purchase { ship_type: String },
 }

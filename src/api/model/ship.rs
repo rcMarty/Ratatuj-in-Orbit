@@ -10,11 +10,11 @@ pub(crate) struct Ship {
     pub(crate) crew: Crew,
     pub(crate) fuel: Fuel,
     pub(crate) cooldown: Cooldown,
+    pub(crate) frame: Frame,
     pub(crate) reactor: Reactor,
     pub(crate) engine: Engine,
     pub(crate) modules: Vec<Module>,
     pub(crate) mounts: Vec<Mount>,
-    //pub(crate) frame: Frame,
     pub(crate) registration: Registration,
     pub(crate) cargo: Cargo,
 
@@ -23,12 +23,12 @@ pub(crate) struct Ship {
 #[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Mount {
-    symbol: MountSymbol,
-    name: String,
-    description: String,
-    strength: u32,
-    deposits: Option<Vec<Deposit>>,
-    requirements: Requirements,
+    pub symbol: MountSymbol,
+    pub name: String,
+    pub description: String,
+    pub strength: Option<u32>,
+    pub deposits: Option<Vec<Deposit>>,
+    pub requirements: Requirements,
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]
@@ -49,8 +49,8 @@ struct ShipyardShip {
 #[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Shipyard {
-    symbol: String,
-    ship_types: Vec<InnerShipType>,
-    transactions: Option<Vec<ShipyardTransaction>>,
-    ships: Option<Vec<ShipyardShip>>,
+    pub symbol: String,
+    pub ship_types: Vec<InnerShipType>,
+    pub transactions: Option<Vec<ShipyardTransaction>>,
+    pub ships: Option<Vec<ShipyardShip>>,
 }

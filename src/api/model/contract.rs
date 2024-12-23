@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::api::model::enums::{ContractType, FactionSymbol};
 
-#[derive(Deserialize, Debug, Serialize)]
+#[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Contract {
     pub(crate) id: String,
@@ -19,7 +19,7 @@ pub struct Contract {
 }
 
 
-#[derive(Deserialize, Debug, Serialize)]
+#[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ContractTerms {
     pub(crate) deadline: DateTime<Utc>,
@@ -27,14 +27,14 @@ pub(crate) struct ContractTerms {
     pub(crate) deliver: Vec<DeliverInfo>,
 }
 
-#[derive(Deserialize, Debug, Serialize)]
+#[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Payment {
     pub(crate) on_accepted: i32,
     pub(crate) on_fulfilled: i32,
 }
 
-#[derive(Deserialize, Debug, Serialize)]
+#[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DeliverInfo {
     pub(crate) trade_symbol: String,

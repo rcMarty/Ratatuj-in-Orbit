@@ -63,7 +63,8 @@ pub(crate) struct Consumed {
 #[derive(Deserialize, Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Frame {
-    pub(crate) symbol: FrameSymbol,
+    #[serde(rename = "symbol")]
+    pub(crate) frame_symbol: FrameSymbol,
     pub(crate) name: String,
     pub(crate) description: String,
     pub(crate) module_slots: u32,

@@ -1,8 +1,8 @@
 pub(crate) mod api_client;
-mod contract;
+pub(crate) mod contract;
 pub(crate) mod enums;
-mod faction;
+pub(crate) mod faction;
 mod nav;
-mod ship;
+pub(crate) mod ship;
 mod r#impl;
 pub(crate) mod waypoint;

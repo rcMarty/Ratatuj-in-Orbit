@@ -3,7 +3,7 @@ use crate::api::model::faction::Faction;
 use crate::api::model::ship::Ship;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Agent {
     pub account_id: String,
@@ -15,11 +15,11 @@ pub(crate) struct Agent {
 }
 
 /// Values cached from initial registration
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub(crate) struct CachedInfo {
-    pub(crate) agent: Agent,
+    pub(crate) agent: Option<Agent>,
     pub(crate) contracts: Vec<Contract>,
-    pub(crate) faction: Faction,
+    pub(crate) faction: Option<Faction>,
     pub(crate) ships: Vec<Ship>,
 }
 
