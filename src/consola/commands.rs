@@ -11,7 +11,7 @@ pub(crate) struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Commands {
-    #[command(about = "Login to SpaceTraders API via token stored in env file")]
+    #[command(about = "Get info about actual client and show it in client tab")]
     Info,
 
     #[command(about = "Register a new account with SpaceTraders API")]
@@ -43,6 +43,7 @@ pub(crate) enum Commands {
 pub(crate) enum ListEntity {
     Agent,
     Waypoints { system_name: String },
+    ShipYards { system_name: String },
 }
 
 #[derive(Debug, Subcommand)]

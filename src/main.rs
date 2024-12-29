@@ -1,4 +1,3 @@
-use clap::Parser;
 use ratatui::{backend::CrosstermBackend, Terminal};
 use std::io;
 

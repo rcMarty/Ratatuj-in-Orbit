@@ -48,7 +48,7 @@ fn consola_r(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
     // Left panel: Console
     let height = (render_chunk.height - 2) as usize;
     let lines = app.consola.messages.len();
-    let console_content = app.consola.messages.iter().rev().take(lines).cloned().rev().collect::<Vec<String>>().join("\n");
+    let console_content = app.consola.messages.iter().rev().take(height).cloned().rev().collect::<Vec<String>>().join("\n");
     let console = Paragraph::new(console_content)
         .block(Block::default()
             .title("Console")
@@ -56,7 +56,8 @@ fn consola_r(app: &mut App, frame: &mut Frame, render_chunk: Rect) {
             .padding(Padding::new(0, 0, (height as i32 - lines as i32).max(0) as u16, 0))
         )
         .style(Style::default().fg(Color::Green))
-        .wrap(Wrap { trim: true });
+        .wrap(Wrap { trim: true })
+        ;
 
     frame.render_widget(console, render_chunk);
 }

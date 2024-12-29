@@ -223,6 +223,7 @@ pub(crate) enum Role {
 pub enum ShipType {
     ShipProbe,
     ShipMiningDrone,
+    ShipSiphonDrone,
     ShipInterceptor,
     ShipLightHauler,
     ShipCommandFrigate,
@@ -231,6 +232,7 @@ pub enum ShipType {
     ShipLightShuttle,
     ShipOreHound,
     ShipRefiningFreighter,
+    ShipSurveyor,
 }
 
 #[derive(Deserialize, Debug, Serialize, Clone)]

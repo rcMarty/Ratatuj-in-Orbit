@@ -40,24 +40,54 @@ impl App {
     pub(crate) async fn load_data(&mut self) -> AppResult<()> {
         match self.display_state {
             DisplayState::Agent => {
-                if self.consola.space_traders_client.cache.is_none() {
-                    let agent = self.consola.space_traders_client.get_agent().await?;
+                self.consola.messages.push("Loading agent".to_string());
+                if self.consola.space_traders_client.cache.is_none() || self.consola.space_traders_client.cache.as_ref().unwrap().agent.is_none() {
+                    let agent = match self.consola.space_traders_client.get_agent().await {
+                        Ok(agent) => agent,
+                        Err(e) => {
+                            self.consola.messages.push(format!("Error: {}", e));
+                            return Ok(());
+                        }
+                    };
                     self.data_display.borrow_mut().agent_data = Some(agent);
+                } else {
+                    self.data_display.borrow_mut().agent_data = self.consola.space_traders_client.cache.as_ref().unwrap().agent.clone();
                 }
-                self.data_display.borrow_mut().agent_data = self.consola.space_traders_client.cache.as_ref().unwrap().agent.clone();
+                self.consola.messages.push("Agent loaded".to_string());
             }
             DisplayState::Contracts => {
-                //todo remake this bcs in all of them if its already cache it will not print cached things or it doesnt get them
-                if self.consola.space_traders_client.cache.is_none() {
-                    let (contracts, meta) = self.consola.space_traders_client.get_contracts(1, 10).await?;
+                self.consola.messages.push("Loading contracts".to_string());
+                if self.consola.space_traders_client.cache.is_none() || self.consola.space_traders_client.cache.as_ref().unwrap().contracts.is_empty() {
+                    let (contracts, meta) = match self.consola.space_traders_client.get_contracts(1, 10).await {
+                        Ok(contracts) => contracts,
+                        Err(e) => {
+                            self.consola.messages.push(format!("Error: {}", e));
+                            return Ok(());
+                        }
+                    };
                     self.data_display.borrow_mut().contracts_data = contracts;
+                    self.consola.messages.push(format!("Page: {}/{}", meta.page, meta.total));
+                } else {
+                    self.data_display.borrow_mut().contracts_data = self.consola.space_traders_client.cache.as_ref().unwrap().contracts.clone();
                 }
-                self.data_display.borrow_mut().contracts_data = self.consola.space_traders_client.cache.as_ref().unwrap().contracts.clone();
+                self.consola.messages.push("Contracts loaded".to_string());
             }
             DisplayState::Ship => {
-                if self.consola.space_traders_client.cache.is_none() {
-                    self.data_display.borrow_mut().ships_data = self.consola.space_traders_client.get_my_ships().await?.0;
+                self.consola.messages.push("Loading ships".to_string());
+                if self.consola.space_traders_client.cache.is_none() || self.consola.space_traders_client.cache.as_ref().unwrap().ships.is_empty() {
+                    let (ships, meta) = match self.consola.space_traders_client.get_my_ships().await {
+                        Ok(ships) => ships,
+                        Err(e) => {
+                            self.consola.messages.push(format!("Error: {}", e));
+                            return Ok(());
+                        }
+                    };
+                    self.data_display.borrow_mut().ships_data = ships;
+                    self.consola.messages.push(format!("Page: {}/{}", meta.page, meta.total));
+                } else {
+                    self.data_display.borrow_mut().ships_data = self.consola.space_traders_client.cache.as_ref().unwrap().ships.clone();
                 }
+                self.consola.messages.push("Ships loaded".to_string());
             }
             _ => {}
         };

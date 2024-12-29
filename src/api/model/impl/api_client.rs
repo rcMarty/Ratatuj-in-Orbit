@@ -2,22 +2,10 @@ use crate::api::model::api_client::{Agent, CachedInfo, SpaceTradersClient};
 use crate::api::model::contract::Contract;
 use crate::api::model::enums::{FactionSymbol, Meta, ResponseData};
 use crate::api::model::faction::Faction;
-use crate::api::model::ship::Ship;
+use crate::api::model::ship::{Ship, Shipyard};
 use crate::api::model::waypoint::Waypoint;
 use serde_json::json;
 
-impl Agent {
-    pub fn new(account_id: String, symbol: String, headquarters: String, credits: u64, starting_faction: String, ship_count: i32) -> Self {
-        Self {
-            account_id,
-            symbol,
-            headquarters,
-            credits,
-            starting_faction,
-            ship_count,
-        }
-    }
-}
 
 impl Default for SpaceTradersClient {
     fn default() -> Self {
@@ -62,7 +50,7 @@ impl SpaceTradersClient {
         match response.json::<ResponseData<RegistrationResponse>>().await {
             Ok(ResponseData::PaginatedData { .. }) => { Err(anyhow::anyhow!("Sign up shouldnt have Paginated Data")) }
             Ok(ResponseData::Data { data }) => {
-                self.token = Some(data.token);
+                self.token = Some("Bearer ".to_string() + data.token.as_str());
                 self.cache = Some(CachedInfo {
                     agent: Some(data.agent),
                     contracts: vec![data.contract],
@@ -82,7 +70,7 @@ impl SpaceTradersClient {
 
     pub async fn get_agent(&mut self) -> anyhow::Result<Agent> {
         let response = self.client.get("https://api.spacetraders.io/v2/my/agent")
-            .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Token not set"))?)
+            .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send()
             .await?;
 
@@ -196,11 +184,95 @@ impl SpaceTradersClient {
                 });
                 Ok((data, meta))
             }
-            Ok(ResponseData::Data { data }) => {
+            Ok(ResponseData::Data { .. }) => {
                 Err(anyhow::anyhow!("My Ships should be Paginated Data"))
             }
             Ok(ResponseData::Error { error }) => {
                 Err(anyhow::anyhow!("Error getting contracts: {}", error.message))
+            }
+            Err(e) => { Err(anyhow::anyhow!("Json returned error\n{:?}",e)) }
+        }
+    }
+
+    pub async fn accept_contract(&mut self, contract_id: String) -> anyhow::Result<(Contract, Agent)> {
+        let url = "https://api.spacetraders.io/v2/my/contracts/".to_owned() + &contract_id + "/accept";
+        let response = self.client.post(url)
+            .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
+            .send().await?;
+
+        #[derive(serde::Deserialize, Debug)]
+        #[serde(rename_all = "camelCase")]
+        struct Response {
+            contract: Contract,
+            agent: Agent,
+        }
+
+        match response.json::<ResponseData<Response>>().await {
+            Ok(ResponseData::Data { data }) => {
+                if self.cache.is_none() {
+                    self.cache = Some(CachedInfo {
+                        agent: Some(data.agent.clone()),
+                        contracts: vec![data.contract.clone()],
+                        faction: None,
+                        ships: vec![],
+                    });
+                }
+                let mut new_contracts = self.cache.clone().unwrap().contracts.clone();
+                new_contracts.push(data.contract.clone());
+                self.cache = Some(CachedInfo {
+                    agent: Some(data.agent.clone()),
+                    contracts: new_contracts,
+                    faction: self.cache.clone().unwrap().faction.clone(),
+                    ships: self.cache.clone().unwrap().ships.clone(),
+                });
+                Ok((data.contract, data.agent))
+            }
+            Ok(ResponseData::PaginatedData { .. }) => {
+                Err(anyhow::anyhow!("Accept contract shouldnt have Paginated Data"))
+            }
+            Ok(ResponseData::Error { error }) => {
+                Err(anyhow::anyhow!("Error accepting contract: {}", error.message))
+            }
+            Err(e) => { Err(anyhow::anyhow!("Json returned error\n{:?}",e)) }
+        }
+    }
+
+    pub async fn get_waypoints_shipyard(&self, sysem: String) -> anyhow::Result<(Vec<Waypoint>, Meta)> {
+        let url = "https://api.spacetraders.io/v2/systems/".to_owned() + sysem.to_uppercase().as_str() + "/waypoints" + "?traits=SHIPYARD";
+        let response = self.client.get(url)
+            .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
+            .send().await?;
+
+        match response.json::<ResponseData<Waypoint>>().await {
+            Ok(ResponseData::PaginatedData { data, meta }) => {
+                Ok((data, meta))
+            }
+            Ok(ResponseData::Data { .. }) => {
+                Err(anyhow::anyhow!("Waypoints should be Paginated Data"))
+            }
+            Ok(ResponseData::Error { error }) => {
+                Err(anyhow::anyhow!("Error getting waypoints: {}", error.message))
+            }
+            Err(e) => { Err(anyhow::anyhow!("Json returned error\n{:?}",e)) }
+        }
+    }
+
+    pub async fn get_shipyard(&self, symbol: String) -> anyhow::Result<Shipyard> {
+        let url = Self::get_waypoint_url(symbol)? + "/shipyard";
+        let response = self.client.get(url)
+            .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
+            .send().await?;
+
+
+        match response.json::<ResponseData<Shipyard>>().await {
+            Ok(ResponseData::PaginatedData { .. }) => {
+                Err(anyhow::anyhow!("Shipyard shouldnt have Paginated Data"))
+            }
+            Ok(ResponseData::Data { data }) => {
+                Ok(data)
+            }
+            Ok(ResponseData::Error { error }) => {
+                Err(anyhow::anyhow!("Error getting shipyard: {}", error.message))
             }
             Err(e) => { Err(anyhow::anyhow!("Json returned error\n{:?}",e)) }
         }
