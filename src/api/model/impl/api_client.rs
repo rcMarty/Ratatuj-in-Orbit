@@ -17,6 +17,8 @@ impl Default for SpaceTradersClient {
     }
 }
 
+const BASE_URL: &str = "https://api.spacetraders.io/v2";
+
 impl SpaceTradersClient {
     pub fn new() -> Self {
         Self {
@@ -27,7 +29,7 @@ impl SpaceTradersClient {
     }
 
     pub async fn signup(mut self, call_sign: String, faction: Option<FactionSymbol>) -> anyhow::Result<Self> {
-        let response = self.client.post("https://api.spacetraders.io/v2/register")
+        let response = self.client.post(BASE_URL.to_owned() + "/register")
             .header("Content-Type", "application/json")
             .json(&json!({
                 "symbol": call_sign,
@@ -69,7 +71,7 @@ impl SpaceTradersClient {
     }
 
     pub async fn get_agent(&mut self) -> anyhow::Result<Agent> {
-        let response = self.client.get("https://api.spacetraders.io/v2/my/agent")
+        let response = self.client.get(BASE_URL.to_owned() + "/my/agent")
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send()
             .await?;
@@ -105,7 +107,7 @@ impl SpaceTradersClient {
         let symbol = symbol.to_uppercase();
         let waypoint = symbol.split("-").collect::<Vec<&str>>();
         if waypoint.len() != 3 { return Err(anyhow::anyhow!("Invalid waypoint format. Correct format is xx-aaaa-bb")); }
-        let url = "https://api.spacetraders.io/v2/systems/".to_owned() + waypoint[0] + "-" + waypoint[1] + "/waypoints/" + symbol.as_str();
+        let url = BASE_URL.to_owned() + "/systems/" + waypoint[0] + "-" + waypoint[1] + "/waypoints/" + symbol.as_str();
         Ok(url)
     }
 
@@ -129,7 +131,7 @@ impl SpaceTradersClient {
 
 
     pub async fn get_contracts(&mut self, page: i32, limit: i32) -> anyhow::Result<(Vec<Contract>, Meta)> {
-        let url = "https://api.spacetraders.io/v2/my/contracts".to_owned() + "?page=" + &page.to_string() + "&limit=" + &limit.to_string();
+        let url = BASE_URL.to_owned() + "/my/contracts" + "?page=" + &page.to_string() + "&limit=" + &limit.to_string();
         let response = self.client.get(url)
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send().await?;
@@ -162,7 +164,7 @@ impl SpaceTradersClient {
     }
 
     pub async fn get_my_ships(&mut self) -> anyhow::Result<(Vec<Ship>, Meta)> {
-        let response = self.client.get("https://api.spacetraders.io/v2/my/ships")
+        let response = self.client.get(BASE_URL.to_owned() + "/my/ships")
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send().await?;
 
@@ -195,7 +197,7 @@ impl SpaceTradersClient {
     }
 
     pub async fn accept_contract(&mut self, contract_id: String) -> anyhow::Result<(Contract, Agent)> {
-        let url = "https://api.spacetraders.io/v2/my/contracts/".to_owned() + &contract_id + "/accept";
+        let url = BASE_URL.to_owned() + "/my/contracts/" + &contract_id + "/accept";
         let response = self.client.post(url)
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send().await?;
@@ -238,7 +240,7 @@ impl SpaceTradersClient {
     }
 
     pub async fn get_waypoints_shipyard(&self, sysem: String) -> anyhow::Result<(Vec<Waypoint>, Meta)> {
-        let url = "https://api.spacetraders.io/v2/systems/".to_owned() + sysem.to_uppercase().as_str() + "/waypoints" + "?traits=SHIPYARD";
+        let url = BASE_URL.to_owned() + "/systems/" + sysem.to_uppercase().as_str() + "/waypoints" + "?traits=SHIPYARD";
         let response = self.client.get(url)
             .header("Authorization", self.token.as_ref().ok_or(anyhow::anyhow!("Auth token not set"))?)
             .send().await?;
